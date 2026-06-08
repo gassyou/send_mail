@@ -2,12 +2,12 @@
   "lock": false,
   "nodeModulesDir": "auto",
   "tasks": {
-    "dev": "deno run --watch --allow-net --allow-read --allow-write --allow-env --allow-run main.ts",
+    "dev": "deno run --watch --allow-net --allow-read --allow-write --allow-env --allow-run --allow-ffi main.ts",
     "dev:web": "cd web && npm run dev",
     "build:web": "cd web && npm run build",
     "embed": "deno run --allow-read --allow-write scripts/build-frontend.ts",
     "build": "deno task build:web && deno task embed",
-    "compile": "deno task build && deno compile --allow-net --allow-read --allow-write --allow-env --allow-run --output send_mail main.ts",
+    "compile": "deno task build && deno compile --allow-net --allow-read --allow-write --allow-env --allow-run --allow-ffi --output send_mail main.ts",
     "test": "deno test --allow-all"
   },
   "imports": {

@@ -12,7 +12,7 @@ export function serveStatic(pathname: string): Promise<Response> | Response {
   let p = pathname === "/" ? "/" : pathname;
 
   // Try embedded first.
-  const embedded = STATIC_FILES[p];
+  const embedded = STATIC_FILES[p] || (p === "/" ? STATIC_FILES["/index.html"] : undefined);
   if (embedded) {
     return new Response(decode(embedded) as BodyInit, {
       headers: { "content-type": embedded.contentType, "cache-control": "no-cache" },
@@ -21,7 +21,7 @@ export function serveStatic(pathname: string): Promise<Response> | Response {
 
   // SPA fallback: any path that doesn't look like a file → "/"
   if (!p.includes(".")) {
-    const root = STATIC_FILES["/"];
+    const root = STATIC_FILES["/index.html"];
     if (root) {
       return new Response(decode(root) as BodyInit, {
         headers: { "content-type": root.contentType, "cache-control": "no-cache" },
