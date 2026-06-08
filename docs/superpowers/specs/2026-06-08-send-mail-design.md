@@ -357,18 +357,21 @@ export async function sendMail(input: SendInput): Promise<void> {
   ```
 - `server/static.ts` 提供 `serveStatic(path: string): Response | null`。
 
-### 10.3 编译为 exe
+### 10.3 静态资源查找顺序（`server/static.ts`）
+1. 优先读 `STATIC_FILES`（内嵌字面量）→ 单文件 exe 走这条
+2. 兜底读磁盘 `./web/dist/<path>` → 仅 `DEV=1` 环境变量开启，便于本地热更
+
+### 10.4 编译为 exe
 ```bash
 deno task compile
 # 等价于
 deno compile \
+  --allow-net --allow-read --allow-write --allow-env --allow-run \
   --output send_mail \
-  --include web/dist \
-  --include server/static.generated.ts \
   main.ts
 ```
 
-> 关键点：`server/static.generated.ts` 全部为字面量，`deno compile` 会原样打包；额外 `--include web/dist` 是兜底，便于本地开发热更新（运行时读盘）。
+> 关键点：`server/static.generated.ts` 全部为字面量，`deno compile` 会原样打包进二进制；不需要 `--include`。本地开发时设 `DEV=1` 走磁盘读取以避免每次改前端都要重新 compile。
 
 ---
 
