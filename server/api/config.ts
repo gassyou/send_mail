@@ -31,6 +31,7 @@ export async function putConfig(ctx: RouteContext, configPath: string): Promise<
       username: body.smtp.username ?? current.smtp.username,
       password,
       fromName: body.smtp.fromName ?? current.smtp.fromName,
+      sendMode: (body.smtp.sendMode ?? current.smtp.sendMode) as "separate" | "combined",
     },
     server: current.server,
   };

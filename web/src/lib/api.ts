@@ -5,6 +5,7 @@ export interface SmtpPublicConfig {
   username: string;
   password: string;
   fromName: string;
+  sendMode: "separate" | "combined";
 }
 
 export interface PublicConfig {

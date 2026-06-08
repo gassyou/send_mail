@@ -6,6 +6,7 @@ import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import { api } from "../lib/api.ts";
 
 const message = useMessage();
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024; // 20 MB per file
 
 const to = ref("");
 const subject = ref("");
@@ -29,7 +30,13 @@ async function send() {
     form.append("subject", subject.value);
     form.append("html", html.value);
     for (const f of files.value) {
-      if (f.file) form.append("attachments", f.file);
+      if (!f.file) continue;
+      if (f.file.size > MAX_ATTACHMENT_BYTES) {
+        errorMsg.value = `附件 ${f.name} 超过 20MB 上限`;
+        sending.value = false;
+        return;
+      }
+      form.append("attachments", f.file);
     }
     const r = await api.send(form);
     if (r.success) {

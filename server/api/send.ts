@@ -6,7 +6,11 @@ import { insertHistory } from "../db.ts";
 import { errorJson, json, type RouteContext } from "../router.ts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
+// Base64 encoding expands data by ~37%, so18 MB raw allows ~25 MB after encoding.
+// SMTP servers typically cap DATA content at 25 MB.
+const MAX_TOTAL_BYTES = 18 * 1024 * 1024;
+// Individual attachment: allow up to 20 MB raw, becomes ~27 MB after base64.
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
 export async function postSend(ctx: RouteContext, configPath: string, db: Database): Promise<Response> {
   let form: FormData;
@@ -46,6 +50,9 @@ export async function postSend(ctx: RouteContext, configPath: string, db: Databa
 
   const attachments: Array<{ filename: string; content: Uint8Array; contentType?: string }> = [];
   for (const f of files) {
+    if (f.size > MAX_ATTACHMENT_BYTES) {
+      return errorJson(400, `附件 ${f.name} 超过 20MB 上限 (${(f.size / 1024 / 1024).toFixed(1)} MB)`);
+    }
     attachments.push({
       filename: f.name,
       content: new Uint8Array(await f.arrayBuffer()),
@@ -55,19 +62,39 @@ export async function postSend(ctx: RouteContext, configPath: string, db: Databa
 
   let success = false;
   let errorMessage: string | null = null;
+  const sendMode = cfg.smtp.sendMode ?? "separate";
   try {
-    await sendMail({
-      host: cfg.smtp.host,
-      port: cfg.smtp.port,
-      secure: cfg.smtp.secure,
-      username: cfg.smtp.username,
-      password: cfg.smtp.password,
-      fromName: cfg.smtp.fromName,
-      to: recipients,
-      subject,
-      html,
-      attachments,
-    });
+    if (sendMode === "separate") {
+      // Send one email per recipient.
+      for (const recipient of recipients) {
+        await sendMail({
+          host: cfg.smtp.host,
+          port: cfg.smtp.port,
+          secure: cfg.smtp.secure,
+          username: cfg.smtp.username,
+          password: cfg.smtp.password,
+          fromName: cfg.smtp.fromName,
+          to: [recipient],
+          subject,
+          html,
+          attachments,
+        });
+      }
+    } else {
+      // Combined: single email to all recipients.
+      await sendMail({
+        host: cfg.smtp.host,
+        port: cfg.smtp.port,
+        secure: cfg.smtp.secure,
+        username: cfg.smtp.username,
+        password: cfg.smtp.password,
+        fromName: cfg.smtp.fromName,
+        to: recipients,
+        subject,
+        html,
+        attachments,
+      });
+    }
     success = true;
   } catch (e) {
     errorMessage = (e as Error).message;

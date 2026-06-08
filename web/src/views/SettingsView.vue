@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { NForm, NFormItem, NInput, NInputNumber, NSwitch, NButton, NSpace, NAlert, useMessage } from "naive-ui";
+import { NForm, NFormItem, NInput, NInputNumber, NSwitch, NButton, NSpace, NAlert, NSelect, NText, useMessage } from "naive-ui";
 import { api, type PublicConfig } from "../lib/api.ts";
 
 const message = useMessage();
@@ -10,7 +10,13 @@ const secure = ref(true);
 const username = ref("");
 const password = ref("");
 const fromName = ref("");
+const sendMode = ref<"separate" | "combined">("separate");
 const configured = ref(false);
+
+const sendModeOptions = [
+  { label: "逐封发送（每人收到单独的一封）", value: "separate" },
+  { label: "合并发送（一封邮件同时发给所有人）", value: "combined" },
+];
 
 const saving = ref(false);
 const testing = ref(false);
@@ -25,6 +31,7 @@ onMounted(async () => {
     username.value = c.smtp.username;
     password.value = c.smtp.password; // "********" sentinel
     fromName.value = c.smtp.fromName;
+    sendMode.value = c.smtp.sendMode ?? "separate";
     configured.value = c.configured;
   } catch (e) {
     feedback.value = { type: "error", text: (e as Error).message };
@@ -42,6 +49,7 @@ async function save() {
       username: username.value,
       password: password.value, // server keeps existing if "********"
       fromName: fromName.value,
+      sendMode: sendMode.value,
     });
     configured.value = c.configured;
     password.value = c.smtp.password; // reset to sentinel
@@ -88,6 +96,9 @@ async function test() {
     </NFormItem>
     <NFormItem label="发件人显示名">
       <NInput v-model:value="fromName" placeholder="可选" />
+    </NFormItem>
+    <NFormItem label="发送模式">
+      <NSelect v-model:value="sendMode" :options="sendModeOptions" />
     </NFormItem>
 
     <NAlert v-if="feedback" :type="feedback.type" :title="feedback.text" closable style="margin: 12px 0;" />

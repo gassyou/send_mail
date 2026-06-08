@@ -5,6 +5,8 @@ export interface SmtpConfig {
   username: string;
   password: string;
   fromName: string;
+  /** "separate" = one email per recipient; "combined" = single email to all. */
+  sendMode: "separate" | "combined";
 }
 
 export interface ServerConfig {
@@ -26,6 +28,7 @@ export function defaultConfig(): AppConfig {
       username: "",
       password: "",
       fromName: "",
+      sendMode: "separate",
     },
     server: { host: "127.0.0.1", port: 8000 },
   };
