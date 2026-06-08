@@ -1,0 +1,16 @@
+# Build artifacts
+web/node_modules/
+web/dist/
+server/static.generated.ts
+send_mail
+send_mail.exe
+send_mail.pdb
+
+# Runtime data
+data/
+config.json
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
