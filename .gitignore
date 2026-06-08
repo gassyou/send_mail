@@ -19,3 +19,10 @@ config.json
 web/*.tsbuildinfo
 web/vite.config.d.ts
 web/vite.config.js
+release/macos-arm64/send_mail
+release/macos-x64/send_mail_x64
+release/windows-x64/send_mail.exe
+
+# Release runtime artifacts
+release/*/config.json
+release/*/data/
