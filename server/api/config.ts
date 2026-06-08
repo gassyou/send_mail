@@ -17,11 +17,11 @@ export async function putConfig(ctx: RouteContext, configPath: string): Promise<
   if (!body.smtp) return errorJson(400, "Missing 'smtp' field");
 
   const current = await readConfig(configPath);
-  // Treat masked password as "do not change".
-  const incomingPassword = body.smtp.password ?? "";
-  const password = incomingPassword === "********" || !incomingPassword
+  // Treat masked password as "do not change". Empty string is allowed to clear the password.
+  const incomingPassword = body.smtp.password;
+  const password = incomingPassword === "********"
     ? current.smtp.password
-    : incomingPassword;
+    : incomingPassword ?? current.smtp.password;
 
   const next: AppConfig = {
     smtp: {

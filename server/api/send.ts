@@ -20,6 +20,8 @@ export async function postSend(ctx: RouteContext, configPath: string, db: Databa
   const subject = String(form.get("subject") ?? "");
   const html = String(form.get("html") ?? "");
   const files = form.getAll("attachments").filter((f): f is File => f instanceof File);
+  const htmlBytes = new TextEncoder().encode(html);
+  const htmlSize = htmlBytes.byteLength;
 
   if (!toRaw) return errorJson(400, "收件人不能为空");
   if (!html) return errorJson(400, "正文不能为空");
@@ -31,7 +33,7 @@ export async function postSend(ctx: RouteContext, configPath: string, db: Databa
     if (!EMAIL_RE.test(r)) return errorJson(400, `收件人邮箱格式不合法: ${r}`);
   }
 
-  const totalBytes = new TextEncoder().encode(html).byteLength +
+  const totalBytes = htmlSize +
     files.reduce((s, f) => s + f.size, 0);
   if (totalBytes > MAX_TOTAL_BYTES) {
     return errorJson(413, `邮件总大小超过 25MB 上限 (${(totalBytes / 1024 / 1024).toFixed(1)} MB)`);
@@ -77,7 +79,7 @@ export async function postSend(ctx: RouteContext, configPath: string, db: Databa
       fromAddr: cfg.smtp.username,
       toAddrs: recipients.join(";"),
       subject,
-      bodySize: new TextEncoder().encode(html).byteLength,
+      bodySize: htmlSize,
       attachmentCount: attachments.length,
       attachmentNames: attachments.map((a) => a.filename).join(";"),
       success,

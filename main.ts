@@ -38,15 +38,16 @@ async function main() {
     console.error(`Failed to read config: ${(e as Error).message}`);
     Deno.exit(1);
   }
-  // If config didn't exist, persist defaults so the user has a file to edit.
+  // Persist defaults only if the file truly does not exist.
   let persisted = false;
   try {
     await Deno.stat(configPath);
-  } catch {
-    if ((await readConfig(configPath)).server.port === 8000) {
-      // best-effort: write defaults
+  } catch (e) {
+    if (e instanceof Deno.errors.NotFound) {
       await writeConfig(configPath, defaultConfig());
       persisted = true;
+    } else {
+      throw e;
     }
   }
   if (persisted) {
