@@ -1,4 +1,7 @@
 #!/usr/bin/env -S deno run --allow-net --allow-read --allow-write --allow-env --allow-run
+// MUST be the first import. Sets DENO_SQLITE_PATH so @db/sqlite can find
+// the native library without downloading it. See server/native_lib.ts.
+import "./server/native_lib.ts";
 import { parseCli, printHelp, resolveHost, resolvePort } from "./server/cli.ts";
 import { openDb } from "./server/db.ts";
 import type { Database } from "@db/sqlite";

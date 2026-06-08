@@ -1,4 +1,5 @@
 import { assertEquals, assertExists } from "jsr:@std/assert@^1.0";
+import "../_test_native_lib.ts";
 import { openDb, insertHistory, listHistory, deleteHistory, clearHistory } from "../../server/db.ts";
 
 async function tempDb() {

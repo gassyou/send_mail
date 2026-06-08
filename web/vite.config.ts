@@ -12,7 +12,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           "naive-ui": ["naive-ui"],
-          "tinymce": ["@tinymce/tinymce-vue", "tinymce"],
+          "quill": ["quill", "@vueup/vue-quill"],
         },
       },
     },

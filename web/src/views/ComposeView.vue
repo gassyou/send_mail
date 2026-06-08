@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { NForm, NFormItem, NInput, NButton, NUpload, NAlert, NSpace, useMessage, type UploadFileInfo } from "naive-ui";
-import Editor from "@tinymce/tinymce-vue";
+import { QuillEditor } from "@vueup/vue-quill";
+import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import { api } from "../lib/api.ts";
 
 const message = useMessage();
@@ -54,14 +55,20 @@ async function send() {
       <NInput v-model:value="subject" placeholder="Subject" />
     </NFormItem>
     <NFormItem label="正文（HTML）">
-      <Editor
-        v-model="html"
-        :init="{
-          height: 400,
-          menubar: false,
-          plugins: 'lists link image code table',
-          toolbar: 'undo redo | bold italic underline | bullist numlist | link image | table | code',
-        }"
+      <QuillEditor
+        v-model:content="html"
+        content-type="html"
+        theme="snow"
+        :toolbar="[
+          ['bold', 'italic', 'underline'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link', 'image'],
+          [{ table: [] }],
+          ['code-block'],
+          ['clean'],
+        ]"
+        style="height: 320px;"
+        class="quill-host"
       />
     </NFormItem>
     <NFormItem label="附件">
@@ -78,3 +85,25 @@ async function send() {
     </NSpace>
   </NForm>
 </template>
+
+<style>
+/* NFormItem's .n-form-item-blank is `display: flex` by default, which clamps
+   child width to intrinsic content size. The Quill editor (and any other
+   block widget inside NFormItem) needs the blank to behave as a plain block
+   so it fills the column. Scoped CSS doesn't reach this child of a child
+   component, so the rule is intentionally unscoped. */
+.n-form-item:has(.quill-host) .n-form-item-blank {
+  display: block !important;
+}
+.quill-host {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.quill-host .ql-toolbar.ql-snow,
+.quill-host .ql-container.ql-snow {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+</style>

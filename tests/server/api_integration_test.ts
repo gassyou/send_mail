@@ -1,4 +1,5 @@
 import { assertEquals, assertExists } from "jsr:@std/assert@^1.0";
+import "../_test_native_lib.ts";
 import { openDb, listHistory } from "../../server/db.ts";
 import { defaultConfig, writeConfig, readConfig } from "../../server/config.ts";
 import { matchRoute, parseQuery, type Route } from "../../server/router.ts";

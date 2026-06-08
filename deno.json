@@ -8,6 +8,7 @@
     "embed": "deno run --allow-read --allow-write scripts/build-frontend.ts",
     "build": "deno task build:web && deno task embed",
     "compile": "deno task build && deno compile --allow-net --allow-read --allow-write --allow-env --allow-run --allow-ffi --output send_mail main.ts",
+    "release:fetch-libs": "deno run --allow-net --allow-write --allow-run scripts/fetch-native-libs.ts",
     "test": "deno test --allow-all"
   },
   "imports": {
